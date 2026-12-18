@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0f11">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Noten">
+<title>Noten</title>
+<style>
+:root{--bg:#0e0f11;--surface:#18191c;--surface2:#222327;--line:#2a2c30;--text:#f3f4f6;--muted:#8e9199;--accent:#5b9bf8;--danger:#eb5757;--r:16px;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:640px;margin:0 auto;padding:14px 16px 56px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:var(--accent)}
+.muted{color:var(--muted)}.small{font-size:13px}.err{color:var(--danger);min-height:1.2em}
+.grow{flex:1}
+.top{display:flex;align-items:center;gap:6px;margin:4px 0 14px;min-height:44px}
+.top h1{font-size:22px;margin:0;display:flex;gap:10px;align-items:center;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1.brand{color:var(--accent)}
+.iconbtn{width:40px;height:40px;border-radius:12px;display:inline-grid;place-items:center;color:var(--muted);flex:none}
+.iconbtn:active{background:var(--surface2)}
+.iconbtn.sm{width:34px;height:34px;font-size:15px}
+.sync{font-size:12px;color:var(--muted)}
+.badge{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--surface2);color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:14px;white-space:nowrap}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.card{background:var(--surface);border-radius:var(--r);border:1px solid var(--line)}
+.card.pad{padding:16px}
+.card.pad p{margin:0 0 12px}
+.summary{display:flex;align-items:center;gap:16px;padding:18px;margin-bottom:22px}
+.summary .lbl{font-size:13px;color:var(--muted)}
+.big{font-size:40px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.big small{font-size:16px;font-weight:600;color:var(--muted)}
+.stats{margin-left:auto;display:grid;gap:10px;text-align:right}
+.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;color:var(--muted)}
+.sect{display:flex;align-items:center;gap:10px;color:var(--accent);font-size:19px;font-weight:600;margin:22px 2px 10px}
+.sect.plain{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-top:26px}
+.list .row{display:flex;align-items:center;gap:14px;padding:15px 16px 15px 18px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.list .row:last-child{border-bottom:0}
+.list .row:active{background:var(--surface2)}
+.dot{width:22px;height:22px;border-radius:50%;flex:none}
+.dot.sm{width:14px;height:14px}
+.row .name{flex:1;min-width:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.pill{min-width:52px;padding:6px 10px;border-radius:10px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--c);background:var(--surface2);background:color-mix(in srgb,var(--c) 17%,transparent)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
+.hero{padding:18px;display:flex;gap:16px;align-items:center}
+.hero .big{font-size:48px}
+.formula{font-size:13px;color:var(--muted);padding:0 18px 16px;margin-top:-6px;line-height:1.5}
+.comp-h{display:flex;align-items:baseline;gap:8px;margin:20px 2px 8px}
+.comp-h h3{margin:0;font-size:17px}
+.comp-h span{font-size:13px;color:var(--muted)}
+.comp-h .avg{margin-left:auto}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.slot{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:86px}
+.slot:active{background:var(--surface2)}
+.slot .t{font-size:12px;color:var(--muted)}
+.slot b{font-size:28px;font-variant-numeric:tabular-nums;line-height:1.15}
+.slot .d{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.slot.empty{border-style:dashed;justify-content:center;color:var(--muted);align-items:flex-start}
+.slot.empty b{font-size:22px;color:var(--accent)}
+.goal{padding:14px 16px;margin-top:24px}
+.goal h3{margin:0 0 8px;font-size:15px}
+.goal ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.goal li{display:flex;justify-content:space-between;gap:10px}
+.goal li span:last-child{color:var(--muted);text-align:right}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input[type=text],input[type=password],input[type=date],input:not([type]),textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;font-size:16px;padding:12px 14px;margin-top:6px;outline:none;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--text);margin:14px 0}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#fff;font-weight:600;border-radius:12px;padding:12px 18px;text-decoration:none;min-height:46px}
+.btn:disabled{opacity:.6}
+.btn.ghost{background:var(--surface2);color:var(--text)}
+.btn.danger{color:var(--danger)}
+.btn.block{width:100%;margin-top:10px}
+.actions{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
+.actions.center{justify-content:center}
+.center-screen{min-height:80vh;display:flex;flex-direction:column;justify-content:center;max-width:380px;margin:0 auto}
+.center-screen h1{margin:10px 0 4px;font-size:28px}
+.logo{width:64px;height:64px;border-radius:18px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);display:grid;place-items:center}
+.hint{font-size:13px;color:var(--muted);line-height:1.5}
+.spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50;animation:fade .15s}
+.sheet{background:var(--surface);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@media(min-width:700px){.backdrop{align-items:center}.sheet{border-radius:22px}}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.mhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.mhead h2{margin:0;font-size:21px}
+.mhead .iconbtn{margin-left:auto}
+.lbl{font-size:13px;color:var(--muted);margin:16px 0 8px}
+.ptsgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.pt{aspect-ratio:1;border-radius:10px;background:var(--surface2);font-weight:700;font-variant-numeric:tabular-nums;color:var(--c);font-size:16px}
+.pt.on{background:var(--c);color:#111}
+.bigpts{font-size:44px;font-weight:700;margin:12px 0 4px}
+.bigpts small{font-size:15px;color:var(--muted);font-weight:500}
+.note{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px}
+.file{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:12px;padding:4px 4px 4px 12px;margin-bottom:8px}
+.fname{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;padding:8px 0}
+.fname span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fname small{color:var(--muted);flex:none;margin-left:auto;padding-right:6px}
+.file.pending{opacity:.75}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.sw.on{border-color:#fff}
+.comp{display:grid;grid-template-columns:1fr 74px 74px 34px;gap:8px;align-items:end;margin-bottom:8px}
+.comp label{margin:0;font-size:11px}
+.comp input{margin-top:4px;padding:10px}
+.trow{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:0}
+.trow span{flex:1}
+#viewer{position:fixed;inset:0;background:#000;z-index:80;display:flex;flex-direction:column}
+#viewer[hidden]{display:none}
+.vbar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px 16px;color:#ddd}
+.vbar span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbody{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+.vbody img{max-width:100%;max-height:75vh;object-fit:contain;border-radius:6px}
+.fileico{font-size:64px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#2c2e33;color:var(--text);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:100;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#toast.err{background:#5a2124}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="viewer" hidden></div>
+<div id="toast"></div>
+<input type="file" id="file-input" accept="image/*,application/pdf" multiple hidden>
+<script>
+'use strict';
+/* =====================================================================
+   EINSTELLUNGEN – normalerweise musst du hier nichts ändern.
+   Auf username.github.io/reponame wird alles automatisch erkannt.
+   ===================================================================== */
+const CONFIG = {
+  owner: '',   // GitHub-Benutzername (leer = automatisch)
+  repo: '',    // Name des Repositorys (leer = automatisch)
+  branch: '',  // leer = Standard-Branch des Repos
+};
+
+const DATA_PATH = 'data/noten.enc';
+const FILE_DIR = 'data/files/';
+const ITER = 310000;
+const LS = { token: 'noten.token', key: 'noten.key', repo: 'noten.repo', term: 'noten.term' };
+const PALETTE = ['#5B9BF8','#34C77B','#F2994A','#EB5757','#9B6CF6','#F2C94C','#2EC4C9','#E86BB5','#8FD14F','#A0A4AB'];
+
+/* ---------- kleine Helfer ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n, d = 1) => n == null || isNaN(n) ? '–' : Number(n).toLocaleString('de-DE', { maximumFractionDigits: d });
+const avg = a => a.reduce((s, x) => s + x, 0) / a.length;
+const roundP = v => v == null ? null : Math.floor(v + 0.5 + 1e-9);
+const toNote = p => p < 1 ? 6 : Math.min(6, Math.max(1, (17 - p) / 3));
+const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const fmtDate = s => s ? new Date(s + 'T12:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '';
+const fmtSize = b => b > 1e6 ? fmt(b / 1e6, 1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+const parseNum = s => { const n = parseFloat(String(s).replace(',', '.')); return isNaN(n) ? null : n; };
+const store = {
+  get(k) { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch { return null; } },
+  set(k, v, persistent = true) { try { (persistent ? localStorage : sessionStorage).setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} },
+};
+function pColor(p) {
+  if (p == null) return 'var(--muted)';
+  if (p >= 13) return '#34C77B';
+  if (p >= 10) return '#8FD14F';
+  if (p >= 7) return '#F2C94C';
+  if (p >= 4) return '#F2994A';
+  return '#EB5757';
+}
+const I = {
+  cap: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm-6.5 9.7V16c0 1.7 2.9 3.5 6.5 3.5s6.5-1.8 6.5-3.5v-3.3L12 16.2l-6.5-3.5Z"/></svg>',
+  gear: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',
+  back: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+  refresh: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>',
+  clip: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>',
+  chev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>',
+  lock: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+};
+const fileIcon = t => t && t.startsWith('image/') ? '🖼️' : t === 'application/pdf' ? '📄' : '📎';
+
+/* ---------- Zustand ---------- */
+const state = {
+  view: 'loading', subjectId: null, termId: null,
+  token: store.get(LS.token) || '',
+  vault: null, dataSha: null, dek: null, dekRaw: null, data: null,
+  draft: null, sdraft: null, error: '',
+};
+const canEdit = () => !!state.token;
+
+/* ---------- Repository ---------- */
+function getRepo() {
+  if (CONFIG.owner && CONFIG.repo) return { owner: CONFIG.owner, repo: CONFIG.repo, branch: CONFIG.branch };
+  const h = location.hostname;
+  if (h.endsWith('.github.io')) {
+    const owner = h.split('.')[0];
+    const seg = location.pathname.split('/').filter(Boolean)[0];
+    const repo = seg && !seg.includes('.') ? seg : `${owner}.github.io`;
+    return { owner, repo, branch: CONFIG.branch };
+  }
+  try { const s = JSON.parse(store.get(LS.repo)); if (s && s.owner && s.repo) return s; } catch {}
+  return null;
+}
+
+/* ---------- Verschlüsselung (AES-256-GCM, Schlüssel aus Passwort per PBKDF2) ---------- */
+const enc = new TextEncoder(), dec = new TextDecoder();
+function bytesToB64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function b64ToBytes(b) { const s = atob(b.replace(/\s/g, '')); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+async function deriveKEK(pw, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+const importDek = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function aesEnc(key, bytes) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out;
+}
+async function aesDec(key, bytes) {
+  return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, key, bytes.subarray(12)));
+}
+
+/* ---------- GitHub-API ---------- */
+function ghMsg(status, msg) {
+  if (status === 401) return 'GitHub-Token ist ungültig oder abgelaufen.';
+  if (status === 403 && /rate limit/i.test(msg)) return 'GitHub-Abfragelimit erreicht – bitte in einer Stunde erneut versuchen.';
+  if (status === 403) return 'Keine Berechtigung – der Token braucht „Contents: Read and write“ für dieses Repository.';
+  if (status === 404) return 'Repository nicht gefunden (Name falsch oder Token hat keinen Zugriff).';
+  if (status === 409 || status === 422) return 'Konflikt: Die Daten wurden zwischenzeitlich anderswo geändert. Bitte Seite neu laden.';
+  return `GitHub-Fehler ${status}${msg ? ': ' + msg : ''}`;
+}
+async function gh(method, path, { body, raw } = {}) {
+  const R = getRepo(); if (!R) throw new Error('Kein Repository eingestellt.');
+  const headers = { Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' };
+  if (state.token) headers.Authorization = 'Bearer ' + state.token;
+  if (body) headers['Content-Type'] = 'application/json';
+  let url = `https://api.github.com/repos/${encodeURIComponent(R.owner)}/${encodeURIComponent(R.repo)}/contents/${path}`;
+  if (method === 'GET') url += '?' + (R.branch ? 'ref=' + encodeURIComponent(R.branch) + '&' : '') + '_=' + Date.now();
+  if (body && R.branch) body.branch = R.branch;
+  let res;
+  try { res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }); }
+  catch { throw new Error('Keine Verbindung zu GitHub. Bist du online?'); }
+  if (method === 'GET' && res.status === 404) return null;
+  if (!res.ok) { let m = ''; try { m = (await res.json()).message || ''; } catch {} const e = new Error(ghMsg(res.status, m)); e.status = res.status; throw e; }
+  if (raw) return new Uint8Array(await res.arrayBuffer());
+  return res.status === 204 ? null : res.json();
+}
+async function fetchVault() {
+  const j = await gh('GET', DATA_PATH);
+  if (!j) return null;
+  const bytes = j.content ? b64ToBytes(j.content) : await gh('GET', DATA_PATH, { raw: true });
+  return { vault: JSON.parse(dec.decode(bytes)), sha: j.sha };
+}
+
+/* Alle Schreibzugriffe nacheinander, damit sich Commits nicht in die Quere kommen */
+let writeQ = Promise.resolve(), pending = 0;
+function enqueue(fn) {
+  pending++; setSync();
+  const p = writeQ.then(fn);
+  writeQ = p.catch(() => {});
+  return p.finally(() => { pending--; setSync(); });
+}
+function setSync() { const el = $('#sync'); if (el) el.textContent = pending ? 'Speichert …' : ''; }
+
+async function doSave() {
+  state.vault.data = bytesToB64(await aesEnc(state.dek, enc.encode(JSON.stringify(state.data))));
+  const body = { message: 'update', content: bytesToB64(enc.encode(JSON.stringify(state.vault))) };
+  if (state.dataSha) body.sha = state.dataSha;
+  const res = await gh('PUT', DATA_PATH, { body });
+  state.dataSha = res.content.sha;
+}
+function persist() { state.data.updated = new Date().toISOString(); return enqueue(doSave); }
+
+async function uploadFile(file) {
+  const f = await maybeCompress(file);
+  const ct = await aesEnc(state.dek, new Uint8Array(await f.arrayBuffer()));
+  const id = uid();
+  const res = await gh('PUT', FILE_DIR + id + '.bin', { body: { message: 'update', content: bytesToB64(ct) } });
+  return { id, name: f.name, type: f.type || 'application/octet-stream', size: f.size, sha: res.content.sha };
+}
+async function deleteFile(meta) {
+  try {
+    let sha = meta.sha;
+    if (!sha) { const j = await gh('GET', FILE_DIR + meta.id + '.bin'); if (!j) return; sha = j.sha; }
+    await gh('DELETE', FILE_DIR + meta.id + '.bin', { body: { message: 'update', sha } });
+  } catch (e) { if (e.status !== 404) console.warn('Datei konnte nicht gelöscht werden', e); }
+}
+const deleteFiles = metas => metas.forEach(m => enqueue(() => deleteFile(m)).catch(() => {}));
+
+/* Fotos verkleinern, damit Upload & Laden schnell gehen */
+async function maybeCompress(file) {
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type)) return file;
+  try {
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    URL.revokeObjectURL(url);
+    const MAX = 2200, w = img.naturalWidth, h = img.naturalHeight;
+    if (Math.max(w, h) <= MAX && file.size < 1.5e6) return file;
+    const s = Math.min(1, MAX / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  } catch { return file; }
+}
+
+/* ---------- Daten ---------- */
+function comp(name, weight, count) { return { id: uid(), name, weight, count }; }
+function defaultData() {
+  const std = () => [comp('Schulaufgabe', 2, 1), comp('Kurzarbeit', 1, 1), comp('Mündlich', 1, 1)];
+  const s = (name, i, components) => ({ id: uid(), name, color: PALETTE[i % PALETTE.length], components });
+  const d = new Date(), y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1;
+  const sy = `${y}/${String(y + 1).slice(2)}`;
+  return {
+    version: 1,
+    subjects: [
+      s('Chemie', 0, std()),
+      s('Deutsch', 1, std()),
+      s('Englisch', 2, [comp('Schulaufgabe', 2, 1), comp('Kurzarbeit', 1, 1), comp('Mündlich', 1, 2)]),
+      s('Mathematik', 3, std()),
+      s('Physik', 4, std()),
+      s('Politik / Sozialkunde', 5, std()),
+      s('Religion', 6, std()),
+      s('Spanisch', 7, std()),
+      s('Technologie', 8, [comp('Ex', 2, 2), comp('Mündlich', 1, 1)]),
+    ],
+    terms: [{ id: uid(), name: `${sy} · 1. Halbjahr` }, { id: uid(), name: `${sy} · 2. Halbjahr` }],
+    grades: [],
+    updated: null,
+  };
+}
+function migrate(d) {
+  d.subjects ||= []; d.terms ||= []; d.grades ||= [];
+  if (!d.terms.length) d.terms.push({ id: uid(), name: '1. Halbjahr' });
+  d.grades.forEach(g => g.files ||= []);
+  return d;
+}
+function pickTerm() {
+  const terms = state.data.terms, saved = store.get(LS.term);
+  if (terms.some(t => t.id === saved)) return state.termId = saved;
+  const m = new Date().getMonth();
+  const guess = terms.length >= 2 && m >= 1 && m <= 6 ? 1 : 0;
+  state.termId = terms[Math.min(guess, terms.length - 1)].id;
+}
+const getSubj = id => state.data.subjects.find(s => s.id === id);
+const sortedSubjects = () => [...state.data.subjects].sort((a, b) => a.name.localeCompare(b.name, 'de'));
+const gradesFor = (sid, tid, cid) => state.data.grades
+  .filter(g => g.subjectId === sid && g.termId === tid && g.compId === cid)
+  .sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
+
+/* Halbjahresleistung: Noten je Prüfungsart mitteln, dann gewichtet verrechnen */
+function subjectResult(s, tid) {
+  const comps = s.components.map(c => {
+    const grades = gradesFor(s.id, tid, c.id);
+    return { c, grades, avg: grades.length ? avg(grades.map(g => g.points)) : null };
+  });
+  const used = comps.filter(x => x.avg != null && x.c.weight > 0);
+  const wsum = used.reduce((a, x) => a + x.c.weight, 0);
+  const value = wsum ? used.reduce((a, x) => a + x.avg * x.c.weight, 0) / wsum : null;
+  const expected = s.components.reduce((a, c) => a + c.count, 0);
+  const have = comps.reduce((a, x) => a + Math.min(x.grades.length, x.c.count), 0);
+  return { comps, used, wsum, value, rounded: roundP(value), have, expected, complete: have >= expected };
+}
+/* Was brauche ich in den offenen Prüfungen? (alle offenen mit gleicher Punktzahl angenommen) */
+function valueWithFill(s, tid, p) {
+  let ws = 0, sum = 0;
+  for (const c of s.components) {
+    if (c.weight <= 0) continue;
+    const pts = gradesFor(s.id, tid, c.id).map(g => g.points);
+    const all = pts.concat(Array(Math.max(0, c.count - pts.length)).fill(p));
+    if (!all.length) continue;
+    sum += c.weight * avg(all); ws += c.weight;
+  }
+  return ws ? sum / ws : null;
+}
+function goals(s, tid) {
+  const v0 = valueWithFill(s, tid, 0), v15 = valueWithFill(s, tid, 15);
+  if (v0 == null || v15 - v0 < 1e-9) return null;
+  return [4, 7, 10, 13].map(T => {
+    const p = (T - 0.5 - v0) / (v15 - v0) * 15;
+    let txt;
+    if (p <= 1e-9) txt = 'schon sicher ✓';
+    else if (p > 15 + 1e-9) txt = 'nicht mehr erreichbar';
+    else txt = `je mind. ${Math.ceil(p - 1e-9)} P`;
+    return { T, txt };
+  });
+}
+
+/* ---------- Ansichten ---------- */
+const app = $('#app'), modalRoot = $('#modal'), viewer = $('#viewer');
+function render() {
+  const v = state.view;
+  app.innerHTML = `<div class="wrap">${
+    v === 'loading' ? viewLoading() : v === 'repo' ? viewRepo() : v === 'setup' ? viewSetup() :
+    v === 'login' ? viewLogin() : v === 'error' ? viewError() : v === 'subject' ? viewSubject() :
+    v === 'settings' ? viewSettings() : viewHome()}</div>`;
+  setSync();
+}
+const viewLoading = (t = 'Lade …') => `<div class="center-screen" style="text-align:center"><div class="spinner"></div><p class="muted">${t}</p></div>`;
+const viewError = () => `<div class="center-screen"><div class="logo">${I.lock}</div><h1>Hoppla</h1><p class="err">${esc(state.error)}</p><button class="btn block" data-a="reload">Erneut versuchen</button></div>`;
+
+function viewRepo() {
+  return `<div class="center-screen"><div class="logo">${I.cap}</div><h1>Noten</h1>
+  <p class="muted">Die Seite läuft nicht auf github.io – bitte gib an, in welchem Repository die Daten liegen.</p>
+  <form id="repo-form"><label>GitHub-Benutzername<input id="r-owner" autocapitalize="off" autocorrect="off" required></label>
+  <label>Repository<input id="r-repo" autocapitalize="off" autocorrect="off" value="noten" required></label>
+  <button class="btn block" type="submit">Weiter</button></form></div>`;
+}
+function viewSetup() {
+  return `<div class="center-screen"><div class="logo">${I.cap}</div><h1>Einrichtung</h1>
+  <p class="muted">Es gibt noch keine Noten in diesem Repository. Lege jetzt das Passwort fest, mit dem du und deine Eltern die Seite öffnen.</p>
+  <form id="setup-form">
+    <label>GitHub-Token (nur für dich zum Bearbeiten)<input id="s-token" type="password" autocomplete="off" placeholder="github_pat_…" value="${esc(state.token)}" required></label>
+    <label>Passwort für die Seite<input id="s-pw" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Passwort wiederholen<input id="s-pw2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <p class="hint">⚠️ Merk dir das Passwort gut. Ohne Passwort lassen sich die verschlüsselten Noten nicht wiederherstellen – auch nicht über GitHub.</p>
+    <button class="btn block" type="submit">Noten-App einrichten</button><p class="err" id="err"></p>
+  </form></div>`;
+}
+function viewLogin() {
+  return `<div class="center-screen"><div class="logo">${I.lock}</div><h1>Noten</h1><p class="muted">Bitte Passwort eingeben.</p>
+  <form id="login-form"><input id="pw" type="password" autocomplete="current-password" placeholder="Passwort" required>
+  <label class="check"><input type="checkbox" id="remember" checked> Auf diesem Gerät angemeldet bleiben</label>
+  <button class="btn block" type="submit">Öffnen</button><p class="err" id="err"></p></form></div>`;
+}
+function topbar(title, { back, brand } = {}) {
+  return `<div class="top">${back ? `<button class="iconbtn" data-a="${back}" aria-label="Zurück">${I.back}</button>` : ''}
+  <h1 class="${brand ? 'brand' : ''}">${title}</h1><span id="sync" class="sync"></span>
+  ${!canEdit() && !back ? '<span class="badge">Nur Ansicht</span>' : ''}
+  ${!back ? `<button class="iconbtn" data-a="refresh" aria-label="Aktualisieren">${I.refresh}</button><button class="iconbtn" data-a="settings" aria-label="Einstellungen">${I.gear}</button>` : ''}</div>`;
+}
+function termChips() {
+  return `<div class="chips">${state.data.terms.map(t => `<button class="chip${t.id === state.termId ? ' on' : ''}" data-a="term" data-id="${t.id}">${esc(t.name)}</button>`).join('')}</div>`;
+}
+function viewHome() {
+  const res = sortedSubjects().map(s => ({ s, r: subjectResult(s, state.termId) }));
+  const withVal = res.filter(x => x.r.value != null);
+  const avgP = withVal.length ? avg(withVal.map(x => x.r.rounded)) : null;
+  const under = withVal.filter(x => x.r.rounded < 4).length;
+  const have = res.reduce((a, x) => a + x.r.have, 0), exp = res.reduce((a, x) => a + x.r.expected, 0);
+  const upd = state.data.updated ? new Date(state.data.updated).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : '–';
+  return `${topbar(`${I.cap} Noten`, { brand: true })}${termChips()}
+  <div class="card summary"><div>
+    <div class="lbl">Gesamtschnitt</div>
+    <div class="big" style="color:${pColor(avgP)}">${fmt(avgP, 2)} <small>P</small></div>
+    <div class="muted small">${avgP == null ? 'Noch keine Noten eingetragen' : '≈ Note ' + fmt(toNote(avgP), 1)}</div></div>
+    <div class="stats"><div><b>${have}/${exp}</b><span>Noten</span></div>
+    <div><b style="${under ? 'color:var(--danger)' : ''}">${under}</b><span>unter 4 P</span></div></div>
+  </div>
+  <div class="card list">${res.map(({ s, r }) => `<button class="row" data-a="subject" data-id="${s.id}">
+    <span class="dot" style="background:${s.color}"></span>
+    <span class="name">${esc(s.name)}<span class="sub">${r.value == null ? 'noch keine Note' : 'Ø ' + fmt(r.value, 2)} · ${r.have}/${r.expected}${r.complete ? ' ✓' : ''}</span></span>
+    <span class="pill" style="--c:${pColor(r.rounded)}">${r.rounded ?? '–'}</span></button>`).join('')}</div>
+  <p class="foot">Zuletzt geändert: ${upd}</p>`;
+}
+function viewSubject() {
+  const s = getSubj(state.subjectId); if (!s) { state.view = 'home'; return viewHome(); }
+  const r = subjectResult(s, state.termId), ed = canEdit();
+  const formula = r.used.length ? `(${r.used.map(x => `${esc(x.c.name)} ${fmt(x.avg, 2)} × ${fmt(x.c.weight, 2)}`).join(' + ')}) ÷ ${fmt(r.wsum, 2)} = <b>${fmt(r.value, 2)}</b> → ${r.rounded} Punkte` : '';
+  const g = r.complete ? null : goals(s, state.termId);
+  return `${topbar(`<span class="dot sm" style="background:${s.color}"></span>${esc(s.name)}`, { back: 'home' })}${termChips()}
+  <div class="card"><div class="hero"><div><div class="lbl muted small">Halbjahresleistung${r.complete ? '' : ' (vorläufig)'}</div>
+    <div class="big" style="color:${pColor(r.rounded)}">${r.rounded ?? '–'} <small>Punkte</small></div>
+    <div class="muted small">${r.value == null ? 'Noch keine Noten' : 'Ø ' + fmt(r.value, 2) + ' · ≈ Note ' + fmt(toNote(r.rounded), 1)}</div></div></div>
+    ${formula ? `<div class="formula">${formula}</div>` : ''}</div>
+  ${r.comps.map(x => {
+    const n = Math.max(x.c.count, x.grades.length);
+    const slots = Array.from({ length: n }, (_, k) => {
+      const label = esc(x.c.name) + (n > 1 ? ' ' + (k + 1) : '');
+      const gr = x.grades[k];
+      if (gr) return `<button class="slot" data-a="grade" data-id="${gr.id}"><span class="t">${label}</span><b style="color:${pColor(gr.points)}">${gr.points}</b><span class="d">${fmtDate(gr.date)}${gr.files.length ? ` ${I.clip}${gr.files.length}` : ''}</span></button>`;
+      return ed ? `<button class="slot empty" data-a="new-grade" data-comp="${x.c.id}"><span class="t">${label}</span><b>+</b><span class="d">eintragen</span></button>`
+                : `<div class="slot empty"><span class="t">${label}</span><span class="d">noch offen</span></div>`;
+    }).join('');
+    return `<div class="comp-h"><h3>${esc(x.c.name)}</h3><span>Gewicht ${fmt(x.c.weight, 2)}${x.c.count > 1 ? ` · ${x.c.count} Noten, gemittelt` : ''}</span>
+      <span class="avg">${x.avg != null && x.grades.length > 1 ? 'Ø ' + fmt(x.avg, 2) : ''}</span></div><div class="slots">${slots}</div>`;
+  }).join('')}
+  ${g ? `<div class="card goal"><h3>🎯 Was brauche ich noch?</h3><ul>${g.map(x => `<li><span>Für ${x.T} Punkte</span><span>${x.txt}</span></li>`).join('')}</ul>
+    <p class="hint" style="margin:8px 0 0">Annahme: alle noch offenen Noten in diesem Fach gleich gut.</p></div>` : ''}`;
+}
+function viewSettings() {
+  const R = getRepo(), ed = canEdit();
+  return `${topbar('Einstellungen', { back: 'home' })}
+  <div class="sect plain">Bearbeiten</div>
+  <div class="card pad">${ed
+    ? `<p>✅ Bearbeiten ist auf diesem Gerät freigeschaltet.</p><button class="btn ghost danger" data-a="rm-token">Token von diesem Gerät entfernen</button>`
+    : `<p class="muted small">Ohne GitHub-Token kann man die Noten nur ansehen – so ist es für deine Eltern gedacht. Zum Eintragen hier deinen Token einfügen:</p>
+       <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…"><button class="btn block" data-a="save-token">Freischalten</button>`}</div>
+  ${ed ? `
+  <div class="sect plain">Fächer</div>
+  <div class="card list">${sortedSubjects().map(s => `<button class="row" data-a="edit-subject" data-id="${s.id}"><span class="dot sm" style="background:${s.color}"></span><span class="name" style="font-size:16px">${esc(s.name)}<span class="sub">${s.components.map(c => `${esc(c.name)}${c.count > 1 ? ' ×' + c.count : ''} (${fmt(c.weight, 2)})`).join(' · ')}</span></span>${I.chev}</button>`).join('')}</div>
+  <button class="btn ghost block" data-a="add-subject">+ Fach hinzufügen</button>
+  <div class="sect plain">Halbjahre</div>
+  <div class="card">${state.data.terms.map(t => `<div class="trow"><span>${esc(t.name)}</span><button class="iconbtn sm" data-a="rename-term" data-id="${t.id}" aria-label="Umbenennen">✎</button><button class="iconbtn sm" data-a="del-term" data-id="${t.id}" aria-label="Löschen">🗑</button></div>`).join('')}</div>
+  <button class="btn ghost block" data-a="add-term">+ Halbjahr hinzufügen</button>
+  <div class="sect plain">Passwort</div>
+  <div class="card pad"><p class="muted small">Neues Passwort für die Seite (auch für deine Eltern).</p>
+    <input id="np1" type="password" autocomplete="new-password" placeholder="Neues Passwort">
+    <input id="np2" type="password" autocomplete="new-password" placeholder="Wiederholen">
+    <button class="btn block" data-a="change-pw">Passwort ändern</button></div>` : ''}
+  <div class="sect plain">Gerät</div>
+  <div class="card pad"><button class="btn ghost danger block" data-a="logout" style="margin-top:0">Abmelden</button></div>
+  <p class="foot">Daten: github.com/${esc(R.owner)}/${esc(R.repo)} · verschlüsselt mit AES-256</p>`;
+}
+
+/* ---------- Modals ---------- */
+function openModal(html) { modalRoot.innerHTML = `<div class="backdrop" data-a="backdrop"><div class="sheet">${html}</div></div>`; }
+function closeModal() { modalRoot.innerHTML = ''; state.draft = null; state.sdraft = null; }
+
+function openGradeModal({ id, compId }) {
+  const g = id && state.data.grades.find(x => x.id === id);
+  state.draft = g
+    ? { gradeId: g.id, subjectId: g.subjectId, compId: g.compId, termId: g.termId, points: g.points, date: g.date || '', note: g.note || '', files: [...g.files], pending: [], removed: [] }
+    : { gradeId: null, subjectId: state.subjectId, compId, termId: state.termId, points: null, date: today(), note: '', files: [], pending: [], removed: [] };
+  openModal(gradeModalHtml());
+}
+function gradeModalHtml() {
+  const d = state.draft, s = getSubj(d.subjectId), c = s.components.find(x => x.id === d.compId) || { name: 'Note' }, ed = canEdit();
+  const pts = Array.from({ length: 16 }, (_, i) => 15 - i);
+  return `<div class="mhead"><span class="dot sm" style="background:${s.color}"></span><div><div class="muted small">${esc(s.name)}</div><h2>${esc(c.name)}</h2></div><button class="iconbtn" data-a="close">✕</button></div>
+  ${ed ? `<div class="lbl">Notenpunkte</div><div class="ptsgrid">${pts.map(p => `<button class="pt${d.points === p ? ' on' : ''}" data-a="pts" data-p="${p}" style="--c:${pColor(p)}">${p}</button>`).join('')}</div>
+    <label>Datum<input type="date" id="g-date" value="${esc(d.date)}"></label>
+    <label>Notiz<textarea id="g-note" rows="2" placeholder="z. B. Thema, was gut/schlecht lief …">${esc(d.note)}</textarea></label>`
+  : `<div class="bigpts" style="color:${pColor(d.points)}">${d.points} <small>Punkte · ≈ Note ${fmt(toNote(d.points), 1)}</small></div>
+    ${d.date ? `<p class="muted">${fmtDate(d.date)}</p>` : ''}${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}`}
+  <div class="lbl">Prüfung / Anhänge</div><div id="files">${filesHtml()}</div>
+  ${ed ? `<div class="actions">${d.gradeId ? '<button class="btn ghost danger" data-a="del-grade">Löschen</button>' : ''}<span class="grow"></span>
+    <button class="btn ghost" data-a="close">Abbrechen</button><button class="btn" data-a="save-grade">Speichern</button></div>` : ''}`;
+}
+function filesHtml() {
+  const d = state.draft, ed = canEdit();
+  const items = [
+    ...d.files.map(f => `<div class="file"><button class="fname" data-a="open-file" data-id="${f.id}">${fileIcon(f.type)}<span>${esc(f.name)}</span><small>${fmtSize(f.size)}</small></button>${ed ? `<button class="iconbtn sm" data-a="rm-file" data-id="${f.id}" aria-label="Entfernen">✕</button>` : ''}</div>`),
+    ...d.pending.map(p => `<div class="file pending"><span class="fname">${fileIcon(p.file.type)}<span>${esc(p.file.name)}</span><small>wird hochgeladen</small></span><button class="iconbtn sm" data-a="rm-pending" data-id="${p.id}" aria-label="Entfernen">✕</button></div>`),
+  ];
+  return (items.length ? items.join('') : '<p class="muted small" style="margin:0 0 10px">Keine Anhänge.</p>')
+    + (ed ? `<button class="btn ghost block" data-a="add-file">${I.clip} Foto oder PDF hinzufügen</button>` : '');
+}
+
+function openSubjectModal(id) {
+  const s = id ? getSubj(id) : null;
+  state.sdraft = s ? JSON.parse(JSON.stringify(s)) : { id: uid(), isNew: true, name: '', color: PALETTE[state.data.subjects.length % PALETTE.length], components: [comp('Schulaufgabe', 2, 1), comp('Kurzarbeit', 1, 1), comp('Mündlich', 1, 1)] };
+  openModal(subjectModalHtml());
+}
+function subjectModalHtml() {
+  const s = state.sdraft;
+  return `<div class="mhead"><h2>${s.isNew ? 'Neues Fach' : 'Fach bearbeiten'}</h2><button class="iconbtn" data-a="close">✕</button></div>
+  <label>Name<input id="sd-name" value="${esc(s.name)}" placeholder="z. B. Biologie"></label>
+  <label>Farbe</label><div class="swatches">${PALETTE.map(c => `<button class="sw${s.color === c ? ' on' : ''}" style="background:${c}" data-a="swatch" data-c="${c}" aria-label="Farbe"></button>`).join('')}</div>
+  <label>Prüfungsarten</label>
+  <div id="sd-comps">${s.components.map((c, i) => `<div class="comp" data-i="${i}">
+    <input class="c-name" value="${esc(c.name)}" placeholder="z. B. Schulaufgabe">
+    <label>Gewicht<input class="c-w" inputmode="decimal" value="${fmt(c.weight, 2)}"></label>
+    <label>Anzahl<input class="c-n" inputmode="numeric" value="${c.count}"></label>
+    <button class="iconbtn sm" data-a="rm-comp" data-i="${i}" aria-label="Entfernen">✕</button></div>`).join('')}</div>
+  <button class="btn ghost block" data-a="add-comp">+ Prüfungsart</button>
+  <p class="hint">Mehrere Noten einer Prüfungsart (Anzahl &gt; 1) werden zuerst gemittelt und zählen dann mit ihrem Gewicht. Beispiel: Schulaufgabe 2, Kurzarbeit 1, Mündlich 1 → die Schulaufgabe zählt so viel wie Kurzarbeit und Mündlich zusammen.</p>
+  <div class="actions">${s.isNew ? '' : '<button class="btn ghost danger" data-a="del-subject">Fach löschen</button>'}<span class="grow"></span>
+  <button class="btn ghost" data-a="close">Abbrechen</button><button class="btn" data-a="save-subject">Speichern</button></div>`;
+}
+function readSubjectForm() {
+  const s = state.sdraft; s.name = $('#sd-name').value.trim();
+  s.components = [...document.querySelectorAll('#sd-comps .comp')].map((row, i) => ({
+    ...s.components[i],
+    name: $('.c-name', row).value.trim(),
+    weight: parseNum($('.c-w', row).value),
+    count: Math.round(parseNum($('.c-n', row).value) ?? 1),
+  }));
+}
+
+/* ---------- Datei-Ansicht ---------- */
+const blobCache = new Map();
+async function openFile(id) {
+  const meta = state.draft && state.draft.files.find(f => f.id === id); if (!meta) return;
+  viewer.innerHTML = `<div class="vbar"><span>${esc(meta.name)}</span><button class="iconbtn" data-a="close-viewer" aria-label="Schließen">✕</button></div><div class="vbody"><div class="spinner"></div><p class="muted">Lade & entschlüssele …</p></div>`;
+  viewer.hidden = false;
+  const body = $('.vbody', viewer);
+  try {
+    let url = blobCache.get(id);
+    if (!url) {
+      const ct = await gh('GET', FILE_DIR + id + '.bin', { raw: true });
+      if (!ct) throw new Error('Datei nicht gefunden.');
+      url = URL.createObjectURL(new Blob([await aesDec(state.dek, ct)], { type: meta.type }));
+      blobCache.set(id, url);
+    }
+    body.innerHTML = (meta.type.startsWith('image/') ? `<img src="${url}" alt="${esc(meta.name)}">` : `<div class="fileico">${fileIcon(meta.type)}</div><p>${esc(meta.name)}</p>`)
+      + `<div class="actions center"><a class="btn" href="${url}" target="_blank" rel="noopener">Öffnen</a><a class="btn ghost" href="${url}" download="${esc(meta.name)}">Herunterladen</a></div>`;
+  } catch (e) { body.innerHTML = `<p class="err">${esc(e.message || 'Datei konnte nicht geöffnet werden.')}</p>`; }
+}
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg, type = '') {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show ' + type;
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = type, type === 'err' ? 5000 : 2200);
+}
+
+/* ---------- Aktionen ---------- */
+async function refresh(silent) {
+  try {
+    await writeQ;
+    const r = await fetchVault(); if (!r) return;
+    if (r.sha !== state.dataSha) {
+      state.vault = r.vault; state.dataSha = r.sha;
+      state.data = migrate(JSON.parse(dec.decode(await aesDec(state.dek, b64ToBytes(r.vault.data)))));
+      if (!state.data.terms.some(t => t.id === state.termId)) pickTerm();
+      if (!modalRoot.innerHTML) render();
+    }
+    if (!silent) toast('Aktuell ✓');
+  } catch (e) { if (!silent) toast(e.message, 'err'); }
+}
+const actions = {
+  reload: () => boot(),
+  home: () => { state.view = 'home'; render(); scrollTo(0, 0); },
+  settings: () => { state.view = 'settings'; render(); scrollTo(0, 0); },
+  refresh: () => refresh(false),
+  subject: el => { state.subjectId = el.dataset.id; state.view = 'subject'; render(); scrollTo(0, 0); },
+  term: el => { state.termId = el.dataset.id; store.set(LS.term, el.dataset.id); render(); },
+  backdrop: (el, e) => { if (e.target === el) closeModal(); },
+  close: () => closeModal(),
+  'close-viewer': () => { viewer.hidden = true; viewer.innerHTML = ''; },
+  grade: el => openGradeModal({ id: el.dataset.id }),
+  'new-grade': el => openGradeModal({ compId: el.dataset.comp }),
+  pts: el => {
+    state.draft.points = +el.dataset.p;
+    document.querySelectorAll('.pt').forEach(b => b.classList.toggle('on', b === el));
+  },
+  'add-file': () => $('#file-input').click(),
+  'rm-pending': el => { state.draft.pending = state.draft.pending.filter(p => p.id !== el.dataset.id); $('#files').innerHTML = filesHtml(); },
+  'rm-file': el => {
+    const d = state.draft, f = d.files.find(x => x.id === el.dataset.id);
+    if (!f || !confirm(`„${f.name}“ entfernen?`)) return;
+    d.files = d.files.filter(x => x !== f); d.removed.push(f); $('#files').innerHTML = filesHtml();
+  },
+  'open-file': el => openFile(el.dataset.id),
+  'save-grade': async el => {
+    const d = state.draft;
+    if (d.points == null) return toast('Bitte Notenpunkte auswählen.', 'err');
+    d.date = $('#g-date').value; d.note = $('#g-note').value.trim();
+    el.disabled = true;
+    try {
+      const uploaded = [];
+      for (let i = 0; i < d.pending.length; i++) {
+        el.textContent = `Lade ${i + 1}/${d.pending.length} hoch …`;
+        uploaded.push(await enqueue(() => uploadFile(d.pending[i].file)));
+      }
+      d.pending = [];
+      el.textContent = 'Speichert …';
+      let g = d.gradeId && state.data.grades.find(x => x.id === d.gradeId);
+      if (!g) { g = { id: uid(), subjectId: d.subjectId, termId: d.termId, compId: d.compId }; state.data.grades.push(g); d.gradeId = g.id; }
+      Object.assign(g, { points: d.points, date: d.date, note: d.note, files: [...d.files, ...uploaded] });
+      d.files = g.files;
+      await persist();
+      deleteFiles(d.removed);
+      closeModal(); render(); toast('Gespeichert ✓');
+    } catch (e) { toast(e.message, 'err'); el.disabled = false; el.textContent = 'Speichern'; }
+  },
+  'del-grade': async () => {
+    const d = state.draft; if (!confirm('Diese Note wirklich löschen?')) return;
+    const g = state.data.grades.find(x => x.id === d.gradeId);
+    state.data.grades = state.data.grades.filter(x => x !== g);
+    closeModal(); render();
+    try { await persist(); deleteFiles([...(g.files || []), ...d.removed]); toast('Gelöscht'); } catch (e) { toast(e.message, 'err'); }
+  },
+  'save-token': async () => {
+    const tok = $('#tok').value.trim(); if (!tok) return;
+    const R = getRepo();
+    try {
+      const r = await fetch(`https://api.github.com/repos/${R.owner}/${R.repo}`, { headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+      if (!r.ok) throw new Error(ghMsg(r.status, ''));
+      const j = await r.json();
+      if (j.permissions && !j.permissions.push) throw new Error('Der Token hat keine Schreibrechte für dieses Repository.');
+      state.token = tok; store.set(LS.token, tok); render(); toast('Bearbeiten freigeschaltet ✓');
+    } catch (e) { toast(e.message, 'err'); }
+  },
+  'rm-token': () => {
+    if (!confirm('Token von diesem Gerät entfernen? Danach ist hier nur noch Ansehen möglich.')) return;
+    state.token = ''; store.del(LS.token); render();
+  },
+  'edit-subject': el => openSubjectModal(el.dataset.id),
+  'add-subject': () => openSubjectModal(null),
+  swatch: el => { state.sdraft.color = el.dataset.c; document.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', b === el)); },
+  'add-comp': () => { readSubjectForm(); state.sdraft.components.push(comp('', 1, 1)); $('.sheet').innerHTML = subjectModalHtml(); },
+  'rm-comp': el => { readSubjectForm(); state.sdraft.components.splice(+el.dataset.i, 1); $('.sheet').innerHTML = subjectModalHtml(); },
+  'save-subject': async () => {
+    readSubjectForm();
+    const s = state.sdraft;
+    if (!s.name) return toast('Bitte einen Namen eingeben.', 'err');
+    if (!s.components.length) return toast('Mindestens eine Prüfungsart nötig.', 'err');
+    if (s.components.some(c => !c.name || c.weight == null || c.weight < 0 || !(c.count >= 1 && c.count <= 10)))
+      return toast('Bitte bei jeder Prüfungsart Name, Gewicht (≥ 0) und Anzahl (1–10) angeben.', 'err');
+    const old = getSubj(s.id);
+    if (old) {
+      const keep = new Set(s.components.map(c => c.id));
+      const lost = state.data.grades.filter(g => g.subjectId === s.id && !keep.has(g.compId));
+      if (lost.length && !confirm(`Dabei werden ${lost.length} eingetragene Note(n) der entfernten Prüfungsart gelöscht. Fortfahren?`)) return;
+      state.data.grades = state.data.grades.filter(g => !lost.includes(g));
+      deleteFiles(lost.flatMap(g => g.files));
+    }
+    const clean = { id: s.id, name: s.name, color: s.color, components: s.components };
+    if (old) Object.assign(old, clean); else state.data.subjects.push(clean);
+    closeModal(); render();
+    try { await persist(); toast('Gespeichert ✓'); } catch (e) { toast(e.message, 'err'); }
+  },
+  'del-subject': async () => {
+    const s = state.sdraft;
+    const gs = state.data.grades.filter(g => g.subjectId === s.id);
+    if (!confirm(`„${s.name}“ löschen?${gs.length ? ` Dabei werden auch ${gs.length} Note(n) aus allen Halbjahren gelöscht.` : ''}`)) return;
+    state.data.subjects = state.data.subjects.filter(x => x.id !== s.id);
+    state.data.grades = state.data.grades.filter(g => g.subjectId !== s.id);
+    closeModal(); render();
+    try { await persist(); deleteFiles(gs.flatMap(g => g.files)); toast('Fach gelöscht'); } catch (e) { toast(e.message, 'err'); }
+  },
+  'add-term': async () => {
+    const name = prompt('Name des Halbjahres (z. B. „2027/28 · 1. Halbjahr“):'); if (!name || !name.trim()) return;
+    const t = { id: uid(), name: name.trim() }; state.data.terms.push(t);
+    state.termId = t.id; store.set(LS.term, t.id); render();
+    try { await persist(); } catch (e) { toast(e.message, 'err'); }
+  },
+  'rename-term': async el => {
+    const t = state.data.terms.find(x => x.id === el.dataset.id);
+    const name = prompt('Neuer Name:', t.name); if (!name || !name.trim()) return;
+    t.name = name.trim(); render();
+    try { await persist(); } catch (e) { toast(e.message, 'err'); }
+  },
+  'del-term': async el => {
+    if (state.data.terms.length < 2) return toast('Mindestens ein Halbjahr muss bleiben.', 'err');
+    const t = state.data.terms.find(x => x.id === el.dataset.id);
+    const gs = state.data.grades.filter(g => g.termId === t.id);
+    if (!confirm(`„${t.name}“ löschen?${gs.length ? ` Dabei werden ${gs.length} Note(n) gelöscht.` : ''}`)) return;
+    state.data.terms = state.data.terms.filter(x => x !== t);
+    state.data.grades = state.data.grades.filter(g => g.termId !== t.id);
+    if (state.termId === t.id) pickTerm();
+    render();
+    try { await persist(); deleteFiles(gs.flatMap(g => g.files)); } catch (e) { toast(e.message, 'err'); }
+  },
+  'change-pw': async el => {
+    const a = $('#np1').value, b = $('#np2').value;
+    if (a.length < 8) return toast('Mindestens 8 Zeichen.', 'err');
+    if (a !== b) return toast('Die Passwörter stimmen nicht überein.', 'err');
+    el.disabled = true; el.textContent = 'Ändere …';
+    try {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const kek = await deriveKEK(a, salt, ITER);
+      Object.assign(state.vault, { iter: ITER, salt: bytesToB64(salt), key: bytesToB64(await aesEnc(kek, state.dekRaw)) });
+      await persist();
+      toast('Passwort geändert ✓'); render();
+    } catch (e) { toast(e.message, 'err'); el.disabled = false; el.textContent = 'Passwort ändern'; }
+  },
+  logout: () => {
+    if (!confirm('Auf diesem Gerät abmelden?')) return;
+    store.del(LS.key); state.dek = state.dekRaw = state.data = null;
+    blobCache.forEach(u => URL.revokeObjectURL(u)); blobCache.clear();
+    state.view = 'login'; render();
+  },
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const fn = actions[el.dataset.a]; if (fn) fn(el, e);
+});
+$('#file-input').addEventListener('change', e => {
+  const input = e.target;
+  for (const f of input.files) {
+    if (f.size > 25e6) { toast(`${f.name} ist zu groß (max. 25 MB).`, 'err'); continue; }
+    state.draft.pending.push({ id: uid(), file: f });
+  }
+  input.value = '';
+  if ($('#files')) $('#files').innerHTML = filesHtml();
+});
+
+/* Formulare: Repo, Einrichtung, Login */
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, btn = $('button[type=submit]', f), err = $('#err', f);
+  const busy = (on, txt) => { btn.disabled = on; if (txt) btn.textContent = txt; };
+  if (f.id === 'repo-form') {
+    store.set(LS.repo, JSON.stringify({ owner: $('#r-owner').value.trim(), repo: $('#r-repo').value.trim(), branch: '' }));
+    return boot();
+  }
+  if (f.id === 'setup-form') {
+    const tok = $('#s-token').value.trim(), pw = $('#s-pw').value, pw2 = $('#s-pw2').value;
+    if (pw !== pw2) return err.textContent = 'Die Passwörter stimmen nicht überein.';
+    busy(true, 'Richte ein …'); err.textContent = '';
+    try {
+      state.token = tok;
+      const raw = crypto.getRandomValues(new Uint8Array(32)), salt = crypto.getRandomValues(new Uint8Array(16));
+      const kek = await deriveKEK(pw, salt, ITER);
+      state.vault = { v: 1, iter: ITER, salt: bytesToB64(salt), key: bytesToB64(await aesEnc(kek, raw)), data: '' };
+      state.dekRaw = raw; state.dek = await importDek(raw); state.data = defaultData(); state.dataSha = null;
+      await persist();
+      store.set(LS.token, tok); store.set(LS.key, bytesToB64(raw));
+      pickTerm(); state.view = 'home'; render(); toast('Fertig eingerichtet 🎉');
+    } catch (ex) { state.token = store.get(LS.token) || ''; err.textContent = ex.message; busy(false, 'Noten-App einrichten'); }
+    return;
+  }
+  if (f.id === 'login-form') {
+    busy(true, 'Entschlüssele …'); err.textContent = '';
+    try {
+      const v = state.vault;
+      const kek = await deriveKEK($('#pw').value, b64ToBytes(v.salt), v.iter || ITER);
+      let raw;
+      try { raw = await aesDec(kek, b64ToBytes(v.key)); } catch { throw new Error('Falsches Passwort.'); }
+      await unlock(raw);
+      store.set(LS.key, bytesToB64(raw), $('#remember').checked);
+      pickTerm(); state.view = 'home'; render();
+    } catch (ex) { err.textContent = ex.message; busy(false, 'Öffnen'); }
+  }
+});
+async function unlock(raw) {
+  const key = await importDek(raw);
+  state.data = migrate(JSON.parse(dec.decode(await aesDec(key, b64ToBytes(state.vault.data)))));
+  state.dek = key; state.dekRaw = raw;
+}
+
+/* Eltern-Ansicht: beim Zurückkehren in die App automatisch aktualisieren */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && state.data && !pending) refresh(true);
+});
+
+async function boot() {
+  if (!getRepo()) { state.view = 'repo'; return render(); }
+  state.view = 'loading'; render();
+  try {
+    const r = await fetchVault();
+    if (!r) { state.view = 'setup'; return render(); }
+    state.vault = r.vault; state.dataSha = r.sha;
+    const remembered = store.get(LS.key);
+    if (remembered) {
+      try { await unlock(b64ToBytes(remembered)); pickTerm(); state.view = 'home'; return render(); }
+      catch { store.del(LS.key); }
+    }
+    state.view = 'login'; render();
+  } catch (e) { state.error = e.message; state.view = 'error'; render(); }
+}
+boot();
+</script>
+</body>
+</html>
